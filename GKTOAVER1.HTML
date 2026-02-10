@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>THI THỬ TOEIC - PHIÊN BẢN MOBILE & PC</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f4f4; margin: 0; overflow-x: hidden; }
+        
+        #timer {
+            font-size: clamp(18px, 5vw, 28px);
+            font-weight: bold;
+            color: white;
+            background-color: #e74c3c;
+            padding: 10px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        #exam-container { 
+            display: flex; 
+            flex-direction: row; 
+            gap: 15px; 
+            padding: 15px; 
+            box-sizing: border-box; 
+            width: 100%;
+        }
+
+        .left-panel { flex: 2; min-width: 0; }
+        .right-panel { flex: 1; display: flex; flex-direction: column; gap: 15px; min-width: 0; }
+
+        iframe { border: 2px solid #ddd; border-radius: 8px; width: 100%; background-color: white; }
+
+        /* Tối ưu cho Điện thoại và iPad xoay dọc */
+        @media (max-width: 1024px) {
+            #exam-container { flex-direction: column; } 
+            .left-panel, .right-panel { width: 100%; }
+            iframe { height: 500px; } 
+            #audio-frame { height: 120px; }
+            #google-form { height: 600px; }
+        }
+
+        #timeout-msg {
+            display: none;
+            text-align: center;
+            padding: 50px 20px;
+            font-size: 24px;
+            color: #c0392b;
+            background: white;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h3 { margin: 10px 0; text-align: center; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+
+<div id="timer">Thời gian còn lại: 45:00</div>
+
+<div id="timeout-msg">
+    <h2>VI PHẠM QUY CHẾ HOẶC HẾT GIỜ! ʕノ•ᴥ•ʔノ ︵ ┻━┻</h2>
+    <p id="msg-detail">Hệ thống đang chuyển hướng bạn sang trang nộp bài...</p>
+    <p style="font-size: 16px; color: #666;">Vui lòng hoàn tất nộp bài tại trang Google Form.</p>
+</div>
+
+<div id="exam-container">
+    <div class="left-panel">
+        <iframe src="https://drive.google.com/file/d/1EAembGrLJkyYnrAU5rVySURsqwzgCpMT/preview" height="850"></iframe>
+    </div>
+
+    <div class="right-panel">
+        <center>
+            <iframe id="audio-frame" src="https://drive.google.com/file/d/1n4DtC-bSxoe2Ii_19-0KPSJpuukswa1c/preview" height="150" frameborder="0"></iframe>
+        </center>
+        <iframe id="google-form" src="https://docs.google.com/forms/d/e/1FAIpQLScLuMNck1bTBTPZ4p2_KOj3h0_twaPqfnQ9WizFeAVOgBW8nA/viewform?embedded=true" height="700"></iframe>
+        <h3><font color="blue">THANH TRANG</font></h3>
+    </div>
+</div>
+
+<script>
+    var minutes = 45; 
+    var seconds = 0;
+    var warningCount = 0;
+    
+    // Tự động nhận diện thiết bị
+    const isMobileOrTablet = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const maxWarnings = isMobileOrTablet ? 5 : 3; 
+
+    var timerElement = document.getElementById("timer");
+    var examContainer = document.getElementById("exam-container");
+    var timeoutMsg = document.getElementById("timeout-msg");
+    const googleFormLink = "https://forms.gle/rFbn3H7LzTJ3EH228";
+
+    function forceSubmit() {
+        clearInterval(timerInterval);
+        examContainer.style.display = "none";
+        timeoutMsg.style.display = "block";
+        timerElement.innerHTML = "ĐÃ KHÓA - ĐANG CHUYỂN HƯỚNG...";
+        timerElement.style.backgroundColor = "#2c3e50";
+        setTimeout(function() { window.location.href = googleFormLink; }, 2000);
+    }
+
+    var timerInterval = setInterval(function() {
+        if (seconds === 0) {
+            if (minutes === 0) {
+                clearInterval(timerInterval);
+                alert("Hết thời gian làm bài rồi nha! ʕ •ᴥ•ʔ");
+                forceSubmit();
+                return;
+            }
+            minutes--; seconds = 59;
+        } else { seconds--; }
+        timerElement.innerHTML = "Thời gian còn lại: " + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+    }, 1000);
+
+    // Cảnh báo mất tập trung
+    document.addEventListener("visibilitychange", function() {
+        if (document.hidden) handleWarning("Bạn không được rời khỏi trình duyệt!");
+    });
+
+    window.addEventListener("blur", function() {
+        handleWarning("Bạn đã thoát tiêu điểm hoặc chia màn hình!");
+    });
+
+    function handleWarning(message) {
+        warningCount++;
+        if (warningCount < maxWarnings) {
+            alert("CẢNH BÁO LẦN " + warningCount + "/" + maxWarnings + ": " + message + " ʕ ด ﹏ Đ ʔ");
+        } else {
+            alert("BẠN VI PHẠM QUY CHẾ. HỆ THỐNG ÉP NỘP BÀI! ʕノ•ᴥ•ʔノ ︵ ┻━┻");
+            forceSubmit();
+        }
+    }
+</script>
+</body>
+</html>
